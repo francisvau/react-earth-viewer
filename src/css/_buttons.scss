@@ -1,16 +1,57 @@
+@use "config" as *;
+
 .components__generate-button {
   display: flex;
+  align-items: center;
   justify-content: center;
-  font-family: $header-font;
+  gap: 0.5em;
+  font-family: $body-font;
+  font-weight: 500;
   font-size: 1em;
-  letter-spacing: 0.1em;
-  padding: 0.5em 2em;
-  background-color: $text-color;
-  box-shadow: 0.1em 0.1em 1em 0.2em #888;
-  margin-top: 1em;
+  letter-spacing: 0.04em;
+  padding: 0.75em 2.5em;
+  background: $accent-gradient;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
   cursor: pointer;
-}
+  margin-top: 1.5em;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px $glow-color;
 
-.components__generate-button:hover {
-  background-color: darken($text-color, 10%);
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px $glow-color;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s ease;
+  }
+
+  &:hover:not(:disabled)::before {
+    left: 125%;
+  }
 }

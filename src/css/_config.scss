@@ -1,6 +1,13 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap");
 
-$header-font: "Bebas Neue";
-$header-color: #ddd;
-$text-color: #ddd;
-$background-color: #000;
+$header-font: "Bebas Neue", sans-serif;
+$body-font: "Inter", sans-serif;
+$header-color: #fff;
+$text-color: #e0e6f0;
+$muted-color: #8892a0;
+$background-color: #080818;
+$surface-color: rgba(255, 255, 255, 0.04);
+$border-color: rgba(255, 255, 255, 0.08);
+$accent-gradient: linear-gradient(135deg, #00d4ff, #0072ff);
+$accent-color: #00d4ff;
+$glow-color: rgba(0, 116, 255, 0.35);

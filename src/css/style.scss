@@ -1,6 +1,75 @@
-@import "config";
-@import "inputs";
-@import "buttons";
+@use "config" as *;
+@use "sass:math";
+@use "sass:string";
+@use "inputs";
+@use "buttons";
+
+// ─── starfield ──────────────────────────────────────────────
+
+@function star-box-shadow($n, $color) {
+  $value: "#{math.random(2000)}px #{math.random(2000)}px #{$color}";
+  @for $i from 2 through $n {
+    $value: "#{$value}, #{math.random(2000)}px #{math.random(2000)}px #{$color}";
+  }
+  @return string.unquote($value);
+}
+
+$stars-small: star-box-shadow(200, rgba(255, 255, 255, 0.5));
+$stars-medium: star-box-shadow(80, rgba(255, 255, 255, 0.35));
+$stars-large: star-box-shadow(30, rgba(255, 255, 255, 0.2));
+
+.starfield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    border-radius: 50%;
+    box-shadow: $stars-small;
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+}
+
+.starfield__medium {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow: $stars-medium;
+  animation: twinkle 8s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.starfield__large {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  box-shadow: $stars-large;
+  animation: twinkle 10s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+// ─── base ───────────────────────────────────────────────────
 
 * {
   margin: 0;
@@ -11,45 +80,174 @@
 body {
   background: $background-color;
   color: $text-color;
-  font-family: $header-font;
+  font-family: $body-font;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
+// ─── app layout ─────────────────────────────────────────────
+
 .app {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  min-height: 100vh;
+  padding: 2em 1em 4em;
+}
 
-  .app__header {
-    color: $header-color;
-    letter-spacing: 0.3em;
-    font-size: 4em;
-    margin-top: 1em;
+// ─── header ─────────────────────────────────────────────────
+
+.app__header {
+  font-family: $header-font;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  letter-spacing: 0.08em;
+  text-align: center;
+  background: linear-gradient(135deg, #fff 30%, $accent-color 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-top: 0.5em;
+  line-height: 1.1;
+  user-select: none;
+}
+
+.app__subtitle {
+  font-family: $body-font;
+  font-weight: 300;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  color: $muted-color;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-top: 0.5em;
+  user-select: none;
+}
+
+// ─── image viewer ───────────────────────────────────────────
+
+.app__imageviewer {
+  width: 100%;
+  max-width: 900px;
+  margin-top: 1em;
+}
+
+.imageviewer__components {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+}
+
+// ─── glass image card ───────────────────────────────────────
+
+.components__image-card {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin: 2em auto 0;
+  border-radius: 20px;
+  padding: 0.5em;
+  background: $surface-color;
+  border: 1px solid $border-color;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+}
+
+.components__image-card-glow {
+  position: absolute;
+  top: -1px;
+  left: 20%;
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, $accent-color, transparent);
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.7;
+}
+
+.components__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+// ─── loading ────────────────────────────────────────────────
+
+.components__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+  padding: 4em 0;
+}
+
+.components__loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid $border-color;
+  border-top-color: $accent-color;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.components__loading-text {
+  font-family: $body-font;
+  font-weight: 300;
+  font-size: 0.9em;
+  color: $muted-color;
+  letter-spacing: 0.1em;
+}
+
+// ─── error ──────────────────────────────────────────────────
+
+.imageviewer__error {
+  text-align: center;
+  color: #ff6b6b;
+  font-size: 0.9em;
+  margin-top: 0.5em;
+  padding: 0.75em 1.5em;
+  background: rgba(255, 107, 107, 0.08);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 107, 107, 0.15);
+}
+
+// ─── responsive ─────────────────────────────────────────────
+
+@media (max-width: 640px) {
+  .app {
+    padding: 1.5em 0.75em 3em;
   }
 
-  .app__imageviewer {
-    width: 60%;
+  .components__image-card {
+    border-radius: 14px;
+    padding: 0.35em;
+  }
 
-    .imageviewer__components {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+  .components__image {
+    border-radius: 12px;
+  }
 
-      .components__image {
-        z-index: -1;
-        width: 50%;
-        height: 50%;
-      }
-    }
+  .components__dateslider {
+    max-width: 100%;
+  }
 
-    .imageviewer__loading {
-      display: block;
-      margin-left: auto;
-      margin-right: auto;
-      margin-top: 2em;
-      height: 10%;
-      width: 10%;
-    }
+  .components__generate-button {
+    padding: 0.65em 2em;
+    font-size: 0.9em;
   }
 }
