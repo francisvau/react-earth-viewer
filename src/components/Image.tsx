@@ -9,11 +9,14 @@ const Image = ({ date, image }: ImageProps) => {
   const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date.replace(/-/g, "/")}/png/${image}.png`;
 
   return (
-    <img
-      className="components__image"
-      alt="Earth as captured by NASA EPIC"
-      src={imageUrl}
-    />
+    <div className="components__image-card">
+      <div className="components__image-card-glow" />
+      <img
+        className="components__image"
+        alt="Earth as captured by NASA EPIC"
+        src={imageUrl}
+      />
+    </div>
   );
 };
 
